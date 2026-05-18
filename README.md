@@ -40,17 +40,17 @@ gh repo create custom-timer-app --public --source=. --remote=origin --push
 If you already created an empty repo on GitHub, use:
 
 ```bash
-git remote add origin https://github.com/YOUR_USERNAME/custom-timer-app.git
+git remote set-url origin https://github.com/Dinesh12001/custom-timer-app.git
 git push -u origin main
 ```
 
-Replace `YOUR_USERNAME` with your GitHub username (e.g. `vura10`).
+Confirm your username at [github.com/settings/profile](https://github.com/settings/profile) if push fails.
 
 ### 3. Optional — GitHub Pages
 
 Repo **Settings → Pages → Source: GitHub Actions**. The workflow in `.github/workflows/deploy.yml` deploys to:
 
-`https://YOUR_USERNAME.github.io/custom-timer-app/`
+`https://Dinesh12001.github.io/custom-timer-app/`
 
 ## Quick Start
 
