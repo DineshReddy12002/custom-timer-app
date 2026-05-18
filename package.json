@@ -2,6 +2,11 @@
   "name": "custom-timer-app",
   "private": true,
   "version": "0.0.0",
+  "homepage": "https://custom-timer-app-psi.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DineshReddy12002/custom-timer-app.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

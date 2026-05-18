@@ -1,6 +1,13 @@
 # Custom Duration Timer
 
+**▶ [Open live app](https://custom-timer-app-psi.vercel.app)** · **[GitHub repo](https://github.com/DineshReddy12002/custom-timer-app)**
+
 A client-side countdown web app built with **React**, **TypeScript**, **Vite**, and **Tailwind CSS**. Set timers from seconds to years (and beyond) with calendar-accurate date math, presets, persistence, and a mobile-ready architecture.
+
+| Link | URL |
+|------|-----|
+| **Live demo** | https://custom-timer-app-psi.vercel.app |
+| **Source code** | https://github.com/DineshReddy12002/custom-timer-app |
 
 ## Features
 
