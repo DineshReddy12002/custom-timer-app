@@ -18,6 +18,40 @@ A client-side countdown web app built with **React**, **TypeScript**, **Vite**, 
 - **Minimize** — Floating bar while the timer keeps running
 - **Responsive** — Mobile, tablet, and desktop layouts
 
+## GitHub
+
+The project is committed locally on branch `main`. To publish to GitHub:
+
+### 1. Log in (one time)
+
+```bash
+gh auth login
+```
+
+Choose **GitHub.com** → **HTTPS** → **Login with a web browser**, then paste the code shown in the terminal.
+
+### 2. Create the repo and push
+
+```bash
+cd custom-timer-app
+gh repo create custom-timer-app --public --source=. --remote=origin --push
+```
+
+If you already created an empty repo on GitHub, use:
+
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/custom-timer-app.git
+git push -u origin main
+```
+
+Replace `YOUR_USERNAME` with your GitHub username (e.g. `vura10`).
+
+### 3. Optional — GitHub Pages
+
+Repo **Settings → Pages → Source: GitHub Actions**. The workflow in `.github/workflows/deploy.yml` deploys to:
+
+`https://YOUR_USERNAME.github.io/custom-timer-app/`
+
 ## Quick Start
 
 ```bash
