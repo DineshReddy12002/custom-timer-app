@@ -12,7 +12,7 @@ import { useDarkMode } from './hooks/useDarkMode'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { usePresets } from './hooks/usePresets'
 import { useTimer } from './hooks/useTimer'
-import type { DurationInput } from './types/timer'
+import type { TimerSetup } from './types/timer'
 import { copyDuration } from './utils/timeUtils'
 import { loadHistory } from './utils/storage'
 
@@ -24,8 +24,8 @@ function App() {
   const [minimized, setMinimized] = useState(false)
 
   const onComplete = useCallback(
-    (duration: DurationInput) => {
-      recordRecent(duration)
+    (duration: TimerSetup['duration'], eventName: string) => {
+      recordRecent({ duration, eventName })
       setHistory(loadHistory())
     },
     [recordRecent],
@@ -39,8 +39,14 @@ function App() {
     enabled: !minimized,
   })
 
-  const loadPreset = (duration: DurationInput) => {
-    timer.setDurationInput(copyDuration(duration))
+  const loadPreset = (setup: TimerSetup) => {
+    timer.setDurationInput(copyDuration(setup.duration))
+    timer.setEventName(setup.eventName)
+  }
+
+  const currentSetup: TimerSetup = {
+    duration: timer.state.durationInput,
+    eventName: timer.state.eventName,
   }
 
   const isActive =
@@ -55,7 +61,7 @@ function App() {
               Custom Duration Timer
             </h1>
             <p className="text-xs text-slate-500 sm:text-sm">
-              Set any duration from seconds to years
+              Name your event and set any duration
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -78,6 +84,7 @@ function App() {
           <MinimizedBar
             remaining={timer.snapshot.remaining}
             status={timer.state.status}
+            eventName={timer.state.eventName}
             onExpand={() => setMinimized(false)}
           />
         ) : (
@@ -85,7 +92,9 @@ function App() {
             <div className="space-y-6">
               <TimerInput
                 value={timer.state.durationInput}
+                eventName={timer.state.eventName}
                 onChange={timer.setDurationInput}
+                onEventNameChange={timer.setEventName}
                 disabled={!timer.isEditable}
               />
               <TimerControls
@@ -102,7 +111,7 @@ function App() {
                 onLoad={loadPreset}
                 onSave={savePreset}
                 onDelete={deletePreset}
-                currentDuration={timer.state.durationInput}
+                currentSetup={currentSetup}
                 disabled={!timer.isEditable}
               />
             </div>
@@ -113,6 +122,7 @@ function App() {
                 elapsed={timer.snapshot.elapsed}
                 progress={timer.snapshot.progress}
                 status={timer.state.status}
+                eventName={timer.state.eventName}
                 remainingSeconds={timer.snapshot.remainingSeconds}
                 elapsedSeconds={timer.snapshot.elapsedSeconds}
               />
@@ -122,7 +132,11 @@ function App() {
         )}
       </main>
 
-      <AlertModal open={timer.showAlert} onDismiss={timer.dismissAlert} />
+      <AlertModal
+        open={timer.showAlert}
+        eventName={timer.state.eventName}
+        onDismiss={timer.dismissAlert}
+      />
       <MilestoneToast percent={timer.milestoneToast} />
     </div>
   )

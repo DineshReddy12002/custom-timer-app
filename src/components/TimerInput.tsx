@@ -1,11 +1,14 @@
 import type { DurationInput } from '../types/timer'
 import { DURATION_FIELDS } from '../types/timer'
-import { FIELD_LIMITS } from '../utils/constants'
+import { FIELD_LIMITS, MAX_EVENT_NAME_LENGTH } from '../utils/constants'
+import { normalizeEventName } from '../utils/eventName'
 import { clampField, formatHumanReadable, estimateTotalSeconds } from '../utils/timeUtils'
 
 interface TimerInputProps {
   value: DurationInput
+  eventName: string
   onChange: (value: DurationInput) => void
+  onEventNameChange: (name: string) => void
   disabled?: boolean
 }
 
@@ -19,7 +22,13 @@ const FIELD_LABELS: Record<keyof DurationInput, string> = {
   seconds: 'Seconds',
 }
 
-export function TimerInput({ value, onChange, disabled }: TimerInputProps) {
+export function TimerInput({
+  value,
+  eventName,
+  onChange,
+  onEventNameChange,
+  disabled,
+}: TimerInputProps) {
   const handleChange = (field: keyof DurationInput, raw: string) => {
     const num = raw === '' ? 0 : parseInt(raw, 10)
     const clamped = clampField(field, num, FIELD_LIMITS)
@@ -34,6 +43,24 @@ export function TimerInput({ value, onChange, disabled }: TimerInputProps) {
       <h2 className="mb-4 text-lg font-semibold text-slate-800 dark:text-slate-100">
         Set Duration
       </h2>
+
+      <label className="mb-4 flex flex-col gap-1 text-left">
+        <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          Event name
+        </span>
+        <input
+          type="text"
+          value={eventName}
+          onChange={(e) => onEventNameChange(normalizeEventName(e.target.value))}
+          disabled={disabled}
+          placeholder="e.g. Birthday, Exam, Product launch"
+          maxLength={MAX_EVENT_NAME_LENGTH}
+          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-base text-slate-900 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+        />
+        <span className="text-xs text-slate-400">
+          Optional — label this countdown so you know what it&apos;s for
+        </span>
+      </label>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {DURATION_FIELDS.map((field) => (
@@ -56,6 +83,12 @@ export function TimerInput({ value, onChange, disabled }: TimerInputProps) {
       </div>
 
       <div className="mt-5 space-y-1 rounded-xl bg-indigo-50 px-4 py-3 text-sm dark:bg-indigo-950/40">
+        {eventName.trim() && (
+          <p className="text-slate-700 dark:text-slate-200">
+            <span className="font-medium text-indigo-700 dark:text-indigo-300">Event: </span>
+            {eventName.trim()}
+          </p>
+        )}
         <p className="text-slate-700 dark:text-slate-200">
           <span className="font-medium text-indigo-700 dark:text-indigo-300">Total: </span>
           {humanReadable || 'Enter a duration above'}

@@ -1,15 +1,24 @@
 import { useState } from 'react'
-import type { DurationInput, TimerPreset } from '../types/timer'
+import type { TimerPreset, TimerSetup } from '../types/timer'
+import { hasEventName } from '../utils/eventName'
 import { formatHumanReadable } from '../utils/timeUtils'
 
 interface PresetsPanelProps {
-  recentPresets: DurationInput[]
+  recentPresets: TimerSetup[]
   customPresets: TimerPreset[]
-  onLoad: (duration: DurationInput) => void
-  onSave: (name: string, duration: DurationInput) => void
+  onLoad: (setup: TimerSetup) => void
+  onSave: (name: string, setup: TimerSetup) => void
   onDelete: (id: string) => void
-  currentDuration: DurationInput
+  currentSetup: TimerSetup
   disabled?: boolean
+}
+
+function presetLabel(setup: TimerSetup): string {
+  const duration = formatHumanReadable(setup.duration)
+  if (hasEventName(setup.eventName)) {
+    return `${setup.eventName.trim()} · ${duration}`
+  }
+  return duration
 }
 
 export function PresetsPanel({
@@ -18,14 +27,14 @@ export function PresetsPanel({
   onLoad,
   onSave,
   onDelete,
-  currentDuration,
+  currentSetup,
   disabled,
 }: PresetsPanelProps) {
   const [presetName, setPresetName] = useState('')
   const [showSaveForm, setShowSaveForm] = useState(false)
 
   const handleSave = () => {
-    onSave(presetName, currentDuration)
+    onSave(presetName, currentSetup)
     setPresetName('')
     setShowSaveForm(false)
   }
@@ -53,7 +62,11 @@ export function PresetsPanel({
             type="text"
             value={presetName}
             onChange={(e) => setPresetName(e.target.value)}
-            placeholder="Preset name"
+            placeholder={
+              hasEventName(currentSetup.eventName)
+                ? `Preset name (default: ${currentSetup.eventName.trim()})`
+                : 'Preset name'
+            }
             className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-900"
           />
           <button type="button" onClick={handleSave} className="btn-primary text-sm">
@@ -71,7 +84,7 @@ export function PresetsPanel({
             {recentPresets.map((preset, i) => (
               <PresetChip
                 key={`recent-${i}`}
-                label={formatHumanReadable(preset)}
+                label={presetLabel(preset)}
                 onClick={() => onLoad(preset)}
                 disabled={disabled}
               />
@@ -93,13 +106,21 @@ export function PresetsPanel({
               >
                 <button
                   type="button"
-                  onClick={() => onLoad(preset.duration)}
+                  onClick={() =>
+                    onLoad({
+                      duration: preset.duration,
+                      eventName: preset.eventName ?? preset.name,
+                    })
+                  }
                   disabled={disabled}
                   className="flex-1 text-left text-sm text-slate-700 hover:text-indigo-600 disabled:opacity-50 dark:text-slate-200"
                 >
                   <span className="font-medium">{preset.name}</span>
                   <span className="mt-0.5 block text-xs text-slate-500">
-                    {formatHumanReadable(preset.duration)}
+                    {presetLabel({
+                      duration: preset.duration,
+                      eventName: preset.eventName ?? preset.name,
+                    })}
                   </span>
                 </button>
                 <button
@@ -117,7 +138,9 @@ export function PresetsPanel({
       )}
 
       {recentPresets.length === 0 && customPresets.length === 0 && (
-        <p className="text-sm text-slate-500">No presets yet. Start a timer to save recent durations.</p>
+        <p className="text-sm text-slate-500">
+          No presets yet. Start a timer to save recent durations.
+        </p>
       )}
     </section>
   )

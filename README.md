@@ -11,6 +11,7 @@ A client-side countdown web app built with **React**, **TypeScript**, **Vite**, 
 
 ## Features
 
+- **Event name** — Label any countdown (e.g. "Birthday", "Exam") — saved with timer, presets, and history
 - **Flexible input** — Years, months, weeks, days, hours, minutes, seconds (all optional)
 - **Human-readable total** — e.g. `2 years, 3 months, 5 days` plus total seconds
 - **Countdown display** — `YY:MM:DD HH:MM:SS` with elapsed time and progress bar

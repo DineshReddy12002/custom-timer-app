@@ -1,5 +1,6 @@
 import type { DurationBreakdown } from '../types/timer'
 import { formatCountdown } from '../utils/timeUtils'
+import { hasEventName } from '../utils/eventName'
 import { ProgressBar } from './ProgressBar'
 
 interface TimerDisplayProps {
@@ -7,6 +8,7 @@ interface TimerDisplayProps {
   elapsed: DurationBreakdown
   progress: number
   status: string
+  eventName: string
   remainingSeconds: number
   elapsedSeconds: number
 }
@@ -16,6 +18,7 @@ export function TimerDisplay({
   elapsed,
   progress,
   status,
+  eventName,
   remainingSeconds,
   elapsedSeconds,
 }: TimerDisplayProps) {
@@ -51,6 +54,12 @@ export function TimerDisplay({
           {statusLabel}
         </span>
       </div>
+
+      {hasEventName(eventName) && (
+        <p className="mb-2 text-center text-lg font-semibold text-indigo-700 dark:text-indigo-300">
+          {eventName.trim()}
+        </p>
+      )}
 
       <p
         className="my-6 text-center font-mono text-3xl font-bold tracking-tight text-slate-900 transition-all sm:text-4xl md:text-5xl dark:text-white"

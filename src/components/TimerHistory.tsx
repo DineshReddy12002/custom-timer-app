@@ -1,4 +1,5 @@
 import type { TimerHistoryEntry } from '../types/timer'
+import { hasEventName } from '../utils/eventName'
 
 interface TimerHistoryProps {
   entries: TimerHistoryEntry[]
@@ -27,7 +28,14 @@ export function TimerHistory({ entries }: TimerHistoryProps) {
             key={entry.id}
             className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm dark:border-slate-700"
           >
-            <span className="text-slate-700 dark:text-slate-200">{entry.durationLabel}</span>
+            <div className="min-w-0 text-left">
+              {hasEventName(entry.eventName) && (
+                <span className="block truncate font-medium text-indigo-700 dark:text-indigo-300">
+                  {entry.eventName.trim()}
+                </span>
+              )}
+              <span className="text-slate-700 dark:text-slate-200">{entry.durationLabel}</span>
+            </div>
             <span className="shrink-0 text-xs text-slate-500">
               {new Date(entry.completedAt).toLocaleString()}
             </span>

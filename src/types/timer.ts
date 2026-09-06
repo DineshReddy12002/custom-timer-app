@@ -27,13 +27,21 @@ export interface TimerState {
   endTimestamp: number | null
   remainingMsWhenPaused: number | null
   durationInput: DurationInput
+  /** User-defined label for this countdown (e.g. "Birthday", "Exam") */
+  eventName: string
   notifiedMilestones: number[]
+}
+
+export interface TimerSetup {
+  duration: DurationInput
+  eventName: string
 }
 
 export interface TimerPreset {
   id: string
   name: string
   duration: DurationInput
+  eventName?: string
   createdAt: number
 }
 
@@ -41,6 +49,7 @@ export interface TimerHistoryEntry {
   id: string
   duration: DurationInput
   durationLabel: string
+  eventName: string
   completedAt: number
   totalSeconds: number
 }

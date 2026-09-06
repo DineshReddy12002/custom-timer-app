@@ -7,6 +7,7 @@ import {
   loadTimerState,
   saveTimerState,
 } from '../utils/storage'
+import { normalizeEventName } from '../utils/eventName'
 import { playCompletionAlert } from '../utils/audio'
 import {
   addDuration as addDurationToDate,
@@ -35,6 +36,7 @@ const INITIAL_STATE: TimerState = {
   endTimestamp: null,
   remainingMsWhenPaused: null,
   durationInput: { ...EMPTY_DURATION },
+  eventName: '',
   notifiedMilestones: [],
 }
 
@@ -88,7 +90,7 @@ function buildSnapshot(state: TimerState, now: number): TimerSnapshot {
 }
 
 export interface UseTimerOptions {
-  onComplete?: (duration: DurationInput) => void
+  onComplete?: (duration: DurationInput, eventName: string) => void
   onMilestone?: (percent: number) => void
 }
 
@@ -98,10 +100,13 @@ export function useTimer(options: UseTimerOptions = {}) {
     const saved = loadTimerState()
     if (saved?.status === 'running' && saved.endTimestamp) {
       if (saved.endTimestamp <= Date.now()) {
-        return { ...saved, status: 'completed' }
+        return { ...saved, status: 'completed', eventName: saved.eventName ?? '' }
       }
     }
-    return saved ?? { ...INITIAL_STATE }
+    if (saved) {
+      return { ...saved, eventName: saved.eventName ?? '' }
+    }
+    return { ...INITIAL_STATE }
   })
 
   const [snapshot, setSnapshot] = useState<TimerSnapshot>(() =>
@@ -115,6 +120,14 @@ export function useTimer(options: UseTimerOptions = {}) {
     setState(next)
     saveTimerState(next)
   }, [])
+
+  const setEventName = useCallback(
+    (name: string) => {
+      if (state.status === 'running' || state.status === 'paused') return
+      persist({ ...state, eventName: normalizeEventName(name) })
+    },
+    [state, persist],
+  )
 
   const setDurationInput = useCallback(
     (input: DurationInput) => {
@@ -168,8 +181,9 @@ export function useTimer(options: UseTimerOptions = {}) {
     persist({
       ...INITIAL_STATE,
       durationInput: state.durationInput,
+      eventName: state.eventName,
     })
-  }, [state.durationInput, persist])
+  }, [state.durationInput, state.eventName, persist])
 
   const togglePlayPause = useCallback(() => {
     if (state.status === 'idle' || state.status === 'completed') {
@@ -186,9 +200,9 @@ export function useTimer(options: UseTimerOptions = {}) {
     completedRef.current = true
     playCompletionAlert()
     setShowAlert(true)
-    addHistoryEntry(state.durationInput)
+    addHistoryEntry(state.durationInput, state.eventName)
     persist({ ...state, status: 'completed' })
-    onComplete?.(state.durationInput)
+    onComplete?.(state.durationInput, state.eventName)
   }, [state, persist, onComplete])
 
   // Tick loop
@@ -242,6 +256,7 @@ export function useTimer(options: UseTimerOptions = {}) {
     state,
     snapshot,
     setDurationInput,
+    setEventName,
     start,
     pause,
     resume,

@@ -1,10 +1,13 @@
 interface AlertModalProps {
   open: boolean
+  eventName?: string
   onDismiss: () => void
 }
 
-export function AlertModal({ open, onDismiss }: AlertModalProps) {
+export function AlertModal({ open, eventName, onDismiss }: AlertModalProps) {
   if (!open) return null
+
+  const label = eventName?.trim()
 
   return (
     <div
@@ -20,10 +23,12 @@ export function AlertModal({ open, onDismiss }: AlertModalProps) {
           </span>
         </div>
         <h2 id="alert-title" className="text-2xl font-bold text-slate-900 dark:text-white">
-          Timer Complete!
+          {label ? `${label} — Complete!` : 'Timer Complete!'}
         </h2>
         <p className="mt-2 text-slate-600 dark:text-slate-300">
-          Your countdown has finished.
+          {label
+            ? `Your countdown for "${label}" has finished.`
+            : 'Your countdown has finished.'}
         </p>
         <button type="button" onClick={onDismiss} className="btn-primary mt-6 w-full">
           Dismiss

@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
 
 export const MAX_RECENT_PRESETS = 3
 export const MAX_HISTORY_ENTRIES = 10
+export const MAX_EVENT_NAME_LENGTH = 80
 export const MILESTONE_PERCENTAGES = [25, 50, 75] as const
 
 /** Per-field maximum values for validation */
